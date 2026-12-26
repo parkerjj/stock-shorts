@@ -1,0 +1,9 @@
+{
+  "name": "stock-shorts-data",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // 固定在欧洲跑：在美国机房跑时会被我们自己网站的防护拦下
+  "placement": { "region": "aws:eu-north-1" }
+  // 口令：wrangler secret put KEY
+}

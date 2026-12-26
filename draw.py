@@ -42,6 +42,3 @@ def daychart(rows, n, top, bot, x1=690):
     vals = [v for _, v in rows]; lo, hi = min(vals), max(vals)
     pts = [(x1 * i / n, bot - (v - lo) / (hi - lo) * (bot - top)) for i, (_, v) in enumerate(rows)]
     return pts
-
-# 收盘和当天走势是真实数据；AI 的方向和范围是示例
-ASK = {'NVDA': ('輝達', '會漲', -1.6, 5.4), 'ABNB': ('Airbnb', '會跌', -2.6, 1.4), 'AMD': ('AMD', '會跌', -3.4, 1.5)}

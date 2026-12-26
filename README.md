@@ -11,7 +11,7 @@
 ```bash
 pip install -r requirements.txt && npm ci
 ./setup.sh en     # 编译配音和听写程序，下载模型，约 3–5 GB
-./make.sh en      # 做两条视频，放在 final/
+./make.sh en day  # 做一条视频，放在 final/
 ```
 
 语言可以填 `zh-TW`、`en`、`ja`。在 GitHub 上：Actions → 做视频 → Run workflow，做完在页面下方下载。
@@ -20,6 +20,9 @@ pip install -r requirements.txt && npm ci
 
 | 文件 | 做什么 |
 | --- | --- |
+| `stocks.py`、`pick.py` | 可以讲的股票；「對答案」每天按写死的规则选三只，错得最多的一定讲 |
+| `relay/` | 可选的数据中转（Cloudflare Worker）：我们网站的防护会拦 GitHub 的机器，由它代取公开成绩 |
+| `answer.py` | 「對答案」的旁白和配文，数字由程序填 |
 | `words.py`、`lines.zh-TW.json` | 旁白、画面文字、每个栏目用谁的声音 |
 | `voice.py` | 配音。每句录两遍，听写核对，念错就重录，8 遍都不对就报错 |
 | `draw.py`、`film.py` | 画面和动画 |
@@ -38,6 +41,6 @@ pip install -r requirements.txt && npm ci
 
 ## 说明
 
-- 示例里的股价是真实的，AI 预测是编的示例。内容不是投资建议。
+- `assets/sample.json` 里的股价是真实的，AI 预测是编的示例，视频上会标「樣片」。内容不是投资建议。
 - 声音都是 AI 合成的，没有模仿真人。
 - 代码用 MIT 许可证。`assets/fonts` 用 SIL OFL。`assets/logos` 里的公司标志归各公司所有，AIPredictStock.com 的名称和标志不在 MIT 范围内。

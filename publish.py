@@ -4,6 +4,7 @@
 import json, os, sys, time, uuid
 from base64 import b64encode
 import requests
+import answer
 from posts import NOTE, POSTS
 
 WHERE = {'en': ['youtube', 'twitter', 'tiktok', 'telegram'], 'ja': ['youtube'], 'zh-TW': ['instagram', 'facebook', 'threads']}
@@ -85,7 +86,7 @@ def telegram(video, title, text, tags, lang):
     return f'https://t.me/{CHANNEL[1:]}/{ok(r)["result"]["message_id"]}'
 
 def send(to, lang, film, video):
-    title, text, tags = POSTS[lang][film]
+    title, text, tags = answer.post(lang) if film == 'answer' else POSTS[lang][film]
     link = f'https://www.aipredictstock.com/{lang}?utm_source={to}&utm_medium=social&utm_campaign={film}'
     text = '\n\n'.join([text, *([link] if to in LINKED else []), NOTE[lang], ' '.join('#' + t for t in tags)])
     if to == 'youtube': return youtube(video, title, text, tags, lang)
@@ -93,7 +94,9 @@ def send(to, lang, film, video):
     return (zernio if to in ('facebook', 'threads') else buffer)(to, video, title, text, tags, lang)
 
 if __name__ == '__main__':
-    lang, film = sys.argv[1:3]; video = sys.argv[3] if len(sys.argv) > 3 else f'final/{lang}-{film}.mp4'; bad = 0
+    lang, film = sys.argv[1:3]
+    if film == 'answer' and answer.TODAY.get('sample'): sys.exit('这是示例，不能发')
+    video = sys.argv[3] if len(sys.argv) > 3 else f'final/{lang}-{film}.mp4'; bad = 0
     for to in WHERE[lang]:
         # Telegram 查不到发过什么，所以放在最后，前面全成功才发，重跑也不会重复
         if to == 'telegram' and bad: print('Telegram：前面有没发成的，先不发'); continue

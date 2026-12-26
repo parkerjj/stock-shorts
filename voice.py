@@ -5,9 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 import cn2an, numpy as np, torch
 from opencc import OpenCC
 from pypinyin import lazy_pinyin
+from stocks import STOCKS
 from words import LINES, VOICES, jread
 
-CPU = os.cpu_count(); JOBS = max(1, CPU // 2)          # 每个配音进程用 2 个线程，约占 3 GB 内存
+CPU = len(os.sched_getaffinity(0)); JOBS = max(1, CPU // 2)          # 每个配音进程用 2 个线程，约占 3 GB 内存
 torch.set_num_threads(CPU)
 S = OpenCC('t2s')
 # 模型主要学的是简体，生僻繁体字（噓、軟）会念错，所以先转简体（只换字形，不换用词）
@@ -42,13 +43,13 @@ def normalizer():
     return WhisperTokenizer.from_pretrained('openai/whisper-large-v3-turbo').normalize
 def en(t):
     t = re.sub(r'[^\w\s.%$]', ' ', t.lower().replace('-', ' ').replace(',', '' if re.search(r'\d,\d', t) else ' ')); t = normalizer()(t)
-    return re.sub(r'(\d)(st|nd|rd|th)\b', r'\1', t.replace('p.m.', 'pm').replace('p m', 'pm').replace('$', '').replace('write again', 'right again')).split()
+    return re.sub(r'(\d)(st|nd|rd|th)\b', r'\1', t.replace('p.m.', 'pm').replace('p m', 'pm').replace('$', '').replace('write again', 'right again').replace(' a i ', ' ai ')).split()
 def kata(t):
     import pyopenjtalk
     return [c for c in pyopenjtalk.g2p(t, kana=True) if re.match(r'[ァ-ヴー]', c)]
 def ja(t):
-    for a, b in {'NVIDIA': 'エヌビディア', 'Nvidia': 'エヌビディア', 'Airbnb': 'エアビーアンドビー', 'AMD': 'エーエムディー', 'AI': 'エーアイ', 'Apple': 'アップル', 'Microsoft': 'マイクロソフト',
-                 '%': 'パーセント', '&': 'アンド', 'いちにち': '1日', '1億5000万': '1億5千万', ',': ''}.items(): t = t.replace(a, b)
+    for en_, _, cap, kana in STOCKS.values(): t = re.sub(f'{re.escape(en_)}|{re.escape(cap)}', kana, t, flags=re.I)
+    for a, b in {'AI': 'エーアイ', '%': 'パーセント', '&': 'アンド', 'いちにち': '1日', '1億5000万': '1億5千万', ',': ''}.items(): t = t.replace(a, b)
     return kata(t)
 def hear(files, want, lang):
     """听写一批录音，返回每个文件跟稿子不一样的地方；空列表就是念对了"""
