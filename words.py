@@ -61,7 +61,7 @@ UI = {
   close='收盤', right='猜對了', wrong='猜錯了', end='明天<br>換你猜', note='非投資建議，旁白由 AI 配音', sample='樣片：AI 預測為示例，股價為真實',
   date='1997 年 8 月 6 日', hook='蘋果<br>一天漲 33%', that='蘋果當天', who='死對頭微軟', saved='出錢救了<br>蘋果', money='1.5 億美元', boo='噓', lo='19.75', hi='26.31 美元',
   year='到了 {} 年底', now='那天之後，到今天', times='{} 倍', q=('如果是你', '那天<br>敢買嗎？'), qball=(720, 470)),
- 'en': dict(html='en', font='assets/fonts/IBMPlexSansTC-Bold.woff2', answer='Results', day='That day', big=130, lane='AI forecast range', asks=['Yesterday, AI said', 'AI said', 'AI also said'],
+ 'en': dict(html='en', font='assets/fonts/IBMPlexSansTC-Bold.woff2', answer='Results', day='That day', big=112, lane='AI forecast range', asks=['Yesterday, AI said', 'AI said', 'AI also said'],
   stocks={'NVDA': ('NVIDIA', 'goes up'), 'ABNB': ('Airbnb', 'goes down'), 'AMD': ('AMD', 'goes down')}, hours=['11 a.m.', 'Noon', '1 p.m.', '2 p.m.', '3 p.m.'],
   close='closed', right='Right', wrong='Wrong', end='Your turn<br>to guess', note='Not investment advice. AI voice.', sample='Sample: AI calls are examples, prices are real',
   date='August 6, 1997', hook='Apple jumps<br>33% in a day', that='Apple that day', who='Its biggest rival', saved='Microsoft<br>saved Apple', money='$150 million', boo='Boo', lo='$19.75', hi='$26.31',

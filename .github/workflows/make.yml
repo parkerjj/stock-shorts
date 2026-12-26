@@ -32,7 +32,8 @@ jobs:
       - run: ./setup.sh ${{ matrix.lang }}
       - run: ./make.sh ${{ matrix.lang }}
       - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}   # 核对没过也留着，方便查原因；文件名带「未通过」
         with:
-          name: ${{ matrix.lang }}
+          name: ${{ matrix.lang }}${{ job.status != 'success' && '-未通过' || '' }}
           path: final/*.mp4
           retention-days: 14

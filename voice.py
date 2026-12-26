@@ -1,6 +1,6 @@
 """配音：python voice.py 声音 栏目  → build/voice/声音/栏目/*.wav
 每句先录两遍，听写核对；没有一遍念对就接着录，录满 8 遍还不对就报错，不出片。"""
-import difflib, functools, glob, json, os, re, subprocess, sys, wave
+import difflib, functools, json, os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import cn2an, numpy as np, torch
 from opencc import OpenCC
@@ -23,7 +23,10 @@ def speak(v, t, out, seed):
     who = ['--ref-spk', a + '.spk', '--ref-rvq', a + '.rvq', '--ref-text', a + '.ref.txt'] if clone else ['--speaker', c['speaker']]
     subprocess.run(['tools/qwentts.cpp/build/qwen-tts', '--model', f'models/qwen-talker-1.7b-{"base" if clone else "customvoice"}-Q8_0.gguf',
         '--codec', 'models/qwen-tokenizer-12hz-Q8_0.gguf', '--device', 'CPU', *who, '--lang', {'zh-TW': 'Chinese', 'en': 'English', 'ja': 'Japanese'}[c['lang']],
-        '--seed', str(seed), '-o', out], input={'zh-TW': zread, 'ja': jread}.get(c['lang'], str)(t), text=True, check=True, capture_output=True, env={**os.environ, 'QWEN_THREADS': '2'})
+        '--seed', str(seed), '-o', out + '.raw'], input={'zh-TW': zread, 'ja': jread}.get(c['lang'], str)(t), text=True, check=True, capture_output=True, env={**os.environ, 'QWEN_THREADS': '2'})
+    # 先裁静音、调速度、调音量，后面核对的就是真正用进视频的声音
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', out + '.raw', '-af', f"atempo={c.get('tempo', 1)},silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,"
+        'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse,loudnorm=I=-16:TP=-1.5,aresample=48000', '-ac', '1', out], check=True)
 
 def load(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ar', '16000', '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).copy()
 
@@ -127,8 +130,7 @@ def main(v, film):
     for k, xs in takes.items():
         mid = np.median([x['sec'] for x in xs])
         b = min((x for x in xs if x['ok']), key=lambda x: (lang != 'ja' and abs(x['sec'] - mid) > .6, x['pitch'], x['sec'] * .04 - x['sim'] if lang == 'ja' else 0))
-        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', b['f'], '-af', f"atempo={VOICES[v].get('tempo', 1)},silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,"
-            'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.08,areverse,loudnorm=I=-16:TP=-1.5,aresample=48000', '-ac', '1', f'{o}/{k}.wav'], check=True)
+        shutil.copy(b['f'], f'{o}/{k}.wav')
         print(v, film, k, f"{sum(x['ok'] for x in xs)}/{len(xs)} 遍对", f"用 {b['f'][-5]}", f"{b['sec']:.1f} 秒", flush=True)
 
 if __name__ == '__main__': main(*sys.argv[1:])
