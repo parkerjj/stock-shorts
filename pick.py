@@ -2,7 +2,7 @@
 规则写死，不看结果挑好的讲：
 1. 名单按日期轮着来，头两只就是轮到的两只；AI 对它们说法一样时，第二只换成后面第一只说法相反的
 2. 第三只固定讲错得最多的那只；剩下的都猜对了，才讲下一只轮到的
-今天没有成绩（周末、休市、还没对完）就报错，不出片。"""
+休市就不出片；开市却等不到成绩，就报错。"""
 import json, os, sys, time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -45,8 +45,13 @@ def pack(t, r, v):
 
 if __name__ == '__main__':
     day = datetime.now(ZoneInfo('America/New_York')).date().isoformat()
-    got = {t: r for t, r in results().items() if r and r['trade_date'] == day and r['direction'] and r['actual_change_pct'] is not None and abs(r['actual_change_pct']) >= .05}
-    if len(got) < 10: sys.exit(f'{day} 只有 {len(got)} 只股票有成绩，不出片')
+    if not prices('NVDA', day): print(f'{day} 休市，不出片'); sys.exit()
+    for n in range(7):                                 # 收盘后要一阵子才对完，没齐就每 10 分钟再看，最多等 1 小时
+        if n: time.sleep(600)
+        done = {t: r for t, r in results().items() if r and r['trade_date'] == day}; print(f'{day} 有成绩的 {len(done)}/{len(STOCKS)}', flush=True)
+        if len(done) >= len(STOCKS) - 3: break
+    got = {t: r for t, r in done.items() if r['direction'] and r['actual_change_pct'] is not None and abs(r['actual_change_pct']) >= .05}
+    if len(got) < 10: sys.exit(f'{day} 只有 {len(got)} 只股票能讲，不出片')
     out = [pack(t, got[t], prices(t, day)) for t in choose(got, day)]
     for s in out:
         if len(s['v']) < 40: sys.exit(f'{s["t"]} 当天走势只有 {len(s["v"])} 个点，不出片')

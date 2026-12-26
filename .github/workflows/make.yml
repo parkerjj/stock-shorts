@@ -1,5 +1,7 @@
 name: 做视频
 on:
+  schedule:
+    - cron: '37 22 * * 1-5'      # 每个交易日美股收盘后，自动做「對答案」并发布
   workflow_dispatch:
     inputs:
       lang:
@@ -19,28 +21,31 @@ on:
 permissions:
   contents: read
 concurrency: make
+env:
+  FILM: ${{ inputs.film || 'answer' }}
 jobs:
   pick:      # 只选一次股票，三种语言讲的是同样的三只
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 90
     outputs:
       today: ${{ steps.pick.outputs.today }}
     steps:
       - uses: actions/checkout@v7
       - id: pick
-        if: inputs.film == 'answer'
-        run: pip install -q requests && python pick.py && echo "today=$(cat build/today.json)" >> "$GITHUB_OUTPUT"
+        if: env.FILM == 'answer'
+        run: pip install -q requests && python pick.py && { [ ! -f build/today.json ] || echo "today=$(cat build/today.json)" >> "$GITHUB_OUTPUT"; }
         env:
           DATA_URL: ${{ secrets.DATA_URL }}
           DATA_KEY: ${{ secrets.DATA_KEY }}
   make:
     needs: pick
+    if: inputs.film == 'day' || needs.pick.outputs.today      # 休市那天没有内容，跳过
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        lang: ${{ fromJSON(inputs.lang == '全部' && '["zh-TW","en","ja"]' || format('["{0}"]', inputs.lang)) }}
+        lang: ${{ fromJSON((inputs.lang || '全部') == '全部' && '["zh-TW","en","ja"]' || format('["{0}"]', inputs.lang)) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -53,19 +58,19 @@ jobs:
           key: tools-${{ hashFiles('setup.sh', 'qwentts.patch') }}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q -r requirements.txt && npm ci --no-audit --no-fund
       - run: mkdir -p build && printf %s "$TODAY" > build/today.json
-        if: inputs.film == 'answer'
+        if: env.FILM == 'answer'
         env:
           TODAY: ${{ needs.pick.outputs.today }}
       - run: ./setup.sh ${{ matrix.lang }}
-      - run: ./make.sh ${{ matrix.lang }} ${{ inputs.film }}
+      - run: ./make.sh ${{ matrix.lang }} "$FILM"
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}   # 核对没过也留着，方便查原因；文件名带「未通过」
         with:
           name: ${{ matrix.lang }}${{ job.status != 'success' && '-未通过' || '' }}
           path: final/*.mp4
           retention-days: 14
-      - run: python publish.py ${{ matrix.lang }} ${{ inputs.film }}
-        if: inputs.publish
+      - run: python publish.py ${{ matrix.lang }} "$FILM"
+        if: github.event_name == 'schedule' || inputs.publish
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
