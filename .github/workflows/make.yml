@@ -1,0 +1,38 @@
+name: 做视频
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: 语言
+        type: choice
+        options: [全部, zh-TW, en, ja]
+        default: 全部
+permissions:
+  contents: read
+concurrency: make
+jobs:
+  make:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: ${{ fromJSON(inputs.lang == '全部' && '["zh-TW","en","ja"]' || format('["{0}"]', inputs.lang)) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: '3.12', cache: pip }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: actions/cache@v6
+        with:
+          path: tools
+          key: tools-${{ hashFiles('setup.sh', 'qwentts.patch') }}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q -r requirements.txt && npm ci --no-audit --no-fund
+      - run: ./setup.sh ${{ matrix.lang }}
+      - run: ./make.sh ${{ matrix.lang }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.lang }}
+          path: final/*.mp4
+          retention-days: 14

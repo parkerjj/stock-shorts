@@ -1,0 +1,11 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.8.0
+torchaudio==2.8.0
+transformers==4.57.3
+huggingface-hub==0.36.2
+numpy==2.2.6
+cn2an==0.5.24
+opencc-python-reimplemented==0.1.7
+pypinyin==0.56.0
+pyopenjtalk-plus==0.4.1.post11
+fonttools[woff]==4.69.1
