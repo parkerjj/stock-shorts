@@ -7,6 +7,11 @@ on:
         type: choice
         options: [全部, zh-TW, en, ja]
         default: 全部
+      publish:
+        description: 核对通过后发到各平台
+        type: choice
+        options: [不发, day]
+        default: 不发
 permissions:
   contents: read
 concurrency: make
@@ -37,3 +42,14 @@ jobs:
           name: ${{ matrix.lang }}${{ job.status != 'success' && '-未通过' || '' }}
           path: final/*.mp4
           retention-days: 14
+      - run: python publish.py ${{ matrix.lang }} ${{ inputs.publish }}
+        if: inputs.publish != '不发'
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_TOKEN_EN: ${{ secrets.YOUTUBE_TOKEN_EN }}
+          YOUTUBE_TOKEN_JA: ${{ secrets.YOUTUBE_TOKEN_JA }}
+          YOUTUBE_TOKEN_ZH_TW: ${{ secrets.YOUTUBE_TOKEN_ZH_TW }}

@@ -24,6 +24,7 @@ pip install -r requirements.txt && npm ci
 | `voice.py` | 配音。每句录两遍，听写核对，念错就重录，8 遍都不对就报错 |
 | `draw.py`、`film.py` | 画面和动画 |
 | `check.py` | 从成片里截出每一句，再核对一遍 |
+| `posts.py`、`publish.py` | 配文，以及发到 YouTube、X、TikTok、Instagram、Facebook、Threads、Telegram。密钥放在 GitHub 的 Secrets 里 |
 
 ## 核对什么
 
