@@ -4,6 +4,8 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   // 固定在欧洲跑：在美国机房跑时会被我们自己网站的防护拦下
-  "placement": { "region": "aws:eu-north-1" }
-  // 口令：wrangler secret put KEY
+  "placement": { "region": "aws:eu-north-1" },
+  // 每个交易日美股收盘后启动「對答案」，世界时。星期要写英文：Cloudflare 的 1 是星期天
+  "triggers": { "crons": ["37 22 * * MON-FRI"] }
+  // 密钥（wrangler secret put）：KEY 口令；GITHUB_TOKEN 只给这个项目的 Actions 读写权限
 }

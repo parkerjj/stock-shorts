@@ -1,8 +1,6 @@
 name: 做视频
 on:
-  schedule:
-    - cron: '37 22 * * 1-5'      # 每个交易日美股收盘后，自动做「對答案」并发布
-  workflow_dispatch:
+  workflow_dispatch:      # 每个交易日收盘后由 relay/ 来启动，GitHub 自己的定时会漏
     inputs:
       lang:
         description: 语言
@@ -22,7 +20,7 @@ permissions:
   contents: read
 concurrency: make
 env:
-  FILM: ${{ inputs.film || 'answer' }}
+  FILM: ${{ inputs.film }}
 jobs:
   pick:      # 只选一次股票，三种语言讲的是同样的三只
     runs-on: ubuntu-24.04
@@ -70,7 +68,7 @@ jobs:
           path: final/*.mp4
           retention-days: 14
       - run: python publish.py ${{ matrix.lang }} "$FILM"
-        if: github.event_name == 'schedule' || inputs.publish
+        if: inputs.publish
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
           ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
