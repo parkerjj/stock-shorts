@@ -52,7 +52,8 @@ def buffer(service, video, title, text, tags, lang):
     b = lambda s: b64encode(s.encode()).decode()
     a = ok(requests.post('https://uploads.buffer.com/uploads', data=open(video, 'rb'), headers=H | {'Tus-Resumable': '1.0.0', 'Content-Type': 'application/offset+octet-stream',
            'Upload-Length': str(os.path.getsize(video)), 'Upload-Metadata': f'filename {b(os.path.basename(video))},organizationId {b(org)}'}))
-    meta = {'twitter': dict(isAiGenerated=True), 'tiktok': dict(isAiGenerated=True, isBrandOrganic=True), 'instagram': dict(type='reel', shouldShareToFeed=True, isAiGenerated=True)}[service]
+    # X 没有要求标 AI，不申报；其他平台要求标，或者标了不影响推荐，都留着
+    meta = {'twitter': dict(isAiGenerated=False), 'tiktok': dict(isAiGenerated=True, isBrandOrganic=True), 'instagram': dict(type='reel', shouldShareToFeed=True, isAiGenerated=True)}[service]
     p = q('mutation($i:CreatePostInput!){createPost(input:$i){...on PostActionSuccess{post{id}} ...on MutationError{message}}}',
           i=dict(channelId=ch[0], text=text, schedulingType='automatic', mode='shareNow', assets=[dict(video=dict(id=a['id']))], metadata={service: meta}))['createPost']
     if 'post' not in p: raise RuntimeError(p['message'])
