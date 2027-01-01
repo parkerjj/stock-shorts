@@ -7,6 +7,7 @@ from stocks import STOCKS
 TODAY = json.load(open('build/today.json' if os.path.exists('build/today.json') else 'assets/sample.json'))
 DAY = date.fromisoformat(TODAY['date']); S = TODAY['stocks']; TURN = DAY.toordinal() % 3    # 开头三种说法轮着用
 LATE = len(S[0]['v']) < 70                                   # 下午 1 点提早收盘的日子
+ALL = all(s['ok'] for s in S)                              # 三只都说中才叫「今日命中」，有猜错的叫「對答案」
 MID = [s['v'][30 if LATE else 54] for s in S]                # 中午 12 点或下午 2 点的涨跌幅
 num = lambda x: f'{abs(x):.1f}'.removesuffix('.0')
 flat = lambda x: abs(x) < .05
@@ -59,10 +60,10 @@ def ui(lang):
 
 def post(lang):
     """发布用的标题、正文、标签"""
-    j, up, down, _ = WORD[lang]; n = [STOCKS[s['t']][j] for s in S]; hit = sum(s['ok'] for s in S); sign = lambda s: f'{s["v"][-1]:+.1f}%'
-    if lang == 'en': return (f'AI said {n[0]} {up if S[0]["up"] else down}. Did it? {DAY:%b} {DAY.day} results',
-        f'{DAY:%B} {DAY.day}: we check what AI said before the open.\n' + '\n'.join(f'{"✅" if s["ok"] else "❌"} {x}: AI said {"up" if s["up"] else "down"}, closed {sign(s)}' for x, s in zip(n, S)), ['StockMarket', *(''.join(filter(str.isalnum, x)) for x in n)])
-    if lang == 'ja': return (f'AIの予想は「{n[0]}は{up if S[0]["up"] else down}」。結果は？【{DAY.month}月{DAY.day}日 答え合わせ】',
-        f'{DAY.month}月{DAY.day}日の米国株、取引前のAI予想を答え合わせ。\n' + '\n'.join(f'{"✅" if s["ok"] else "❌"} {x}：予想は{up if s["up"] else down}、終値は{sign(s)}' for x, s in zip(n, S)), ['米国株', *(x.replace('・', '') for x in n)])
-    return (f'AI 說{n[0]}{up if S[0]["up"] else down}，結果呢？{DAY.month}/{DAY.day} 對答案',
-        f'美股 {DAY.month} 月 {DAY.day} 日，開盤前 AI 怎麼說，收盤後來對答案。\n' + '\n'.join(f'{"✅" if s["ok"] else "❌"} {x}：AI 說{up if s["up"] else down}，收盤 {sign(s)}' for x, s in zip(n, S)), ['美股', *n])
+    j, up, down, _ = WORD[lang]; n = [STOCKS[s['t']][j] for s in S]; sign = lambda s: f'{s["v"][-1]:+.1f}%'; first = f'{n[0]}{" " if lang == "en" else "は" if lang == "ja" else ""}{up if S[0]["up"] else down}'
+    if lang == 'en': return (f'AI said {first}, and it did | {DAY:%b} {DAY.day}',
+        f'{DAY:%B} {DAY.day}: {"three pre-market AI calls that came true." if ALL else "we picked three AI calls and checked them after the close."}\n' + '\n'.join(f'{"✅" if s["ok"] else "❌"} {x}: AI said {"up" if s["up"] else "down"}, closed {sign(s)}' for x, s in zip(n, S)) + '\nThe full record is on our site.', ['StockMarket', *(''.join(filter(str.isalnum, x)) for x in n)])
+    if lang == 'ja': return (f'AIの予想「{first}」が的中【{DAY.month}月{DAY.day}日】',
+        f'{DAY.month}月{DAY.day}日の米国株、{"取引前のAI予想から、的中した3銘柄。" if ALL else "取引前のAI予想から3銘柄を選んで答え合わせ。"}\n' + '\n'.join(f'{"✅" if s["ok"] else "❌"} {x}：予想は{up if s["up"] else down}、終値は{sign(s)}' for x, s in zip(n, S)) + '\nすべての成績は公式サイトで見られます。', ['米国株', *(x.replace('・', '') for x in n)])
+    return (f'AI 說{first}，說中了｜{DAY.month}/{DAY.day} {"今日命中" if ALL else "對答案"}',
+        f'美股 {DAY.month} 月 {DAY.day} 日，{"開盤前 AI 說中的三檔。" if ALL else "挑三檔 AI 的開盤前預測，收盤後來對答案。"}\n' + '\n'.join(f'{"✅" if s["ok"] else "❌"} {x}：AI 說{up if s["up"] else down}，收盤 {sign(s)}' for x, s in zip(n, S)) + '\n完整成績在官網都查得到。', ['美股', *n])

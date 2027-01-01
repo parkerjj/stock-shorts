@@ -38,17 +38,17 @@ LINES = {'zh-TW': json.load(open('lines.zh-TW.json')), 'en': {
 for _l, _f in answer.LINES.items(): LINES[_l]['answer'] = _f()
 # 画面上的字
 UI = {
- 'zh-TW': dict(html='zh-Hant', font='assets/fonts/IBMPlexSansTC-Bold.woff2', answer='對答案', day='那一天', lane='AI 預測範圍', ask='AI 說',
+ 'zh-TW': dict(html='zh-Hant', font='assets/fonts/IBMPlexSansTC-Bold.woff2', answer='今日命中' if answer.ALL else '對答案', day='那一天', lane='AI 預測範圍', ask='AI 說',
   hours=['上午 11 點', '中午 12 點', '下午 1 點', '下午 2 點', '下午 3 點'],
   close='收盤', right='猜對了', wrong='猜錯了', end='接下來<br>換你猜', note='非投資建議，旁白由 AI 配音', sample='樣片：AI 預測為示例，股價為真實',
   date='1997 年 8 月 6 日', hook='蘋果<br>一天漲 33%', that='蘋果當天', who='死對頭微軟', saved='出錢救了<br>蘋果', money='1.5 億美元', boo='噓', lo='19.75', hi='26.31 美元',
   year='到了 {} 年底', now='那天之後，到今天', times='{} 倍', q=('如果是你', '那天<br>敢買嗎？'), qball=(720, 470)),
- 'en': dict(html='en', font='assets/fonts/IBMPlexSansTC-Bold.woff2', answer='Results', day='That day', big=112, lane='AI forecast range', ask='AI said',
+ 'en': dict(html='en', font='assets/fonts/IBMPlexSansTC-Bold.woff2', answer='Right calls' if answer.ALL else 'Results', day='That day', big=112, lane='AI forecast range', ask='AI said',
   hours=['11 a.m.', 'Noon', '1 p.m.', '2 p.m.', '3 p.m.'],
   close='closed', right='Right', wrong='Wrong', end='Your turn<br>to guess', note='Not investment advice. AI voice.', sample='Sample: AI calls are examples, prices are real',
   date='August 6, 1997', hook='Apple jumps<br>33% in a day', that='Apple that day', who='Its biggest rival', saved='Microsoft<br>saved Apple', money='$150 million', boo='Boo', lo='$19.75', hi='$26.31',
   year='By the end of {}', now='From that day to today', times='{}x', q=('That day in 1997', 'Would you<br>have bought?'), qball=(230, 770)),
- 'ja': dict(html='ja', font='assets/fonts/IBMPlexSansJP-Bold.woff2', answer='答え合わせ', day='あの日', lane='AIの予想レンジ', ask='AIの予想',
+ 'ja': dict(html='ja', font='assets/fonts/IBMPlexSansJP-Bold.woff2', answer='本日の的中' if answer.ALL else '答え合わせ', day='あの日', lane='AIの予想レンジ', ask='AIの予想',
   hours=['午前11時', '正午', '午後1時', '午後2時', '午後3時'],
   close='終値', right='正解', wrong='ハズレ', end='次は<br>あなたの番', note='投資助言ではありません。音声はAIです。', sample='サンプル：AI予想は例、株価は実際のもの',
   date='1997年8月6日', hook='Appleが<br>1日で33%上昇', that='この日のApple', who='宿敵Microsoftが', saved='Appleを<br>救った', money='1.5億ドル', boo='ブー', lo='19.75', hi='26.31ドル',

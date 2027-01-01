@@ -82,7 +82,8 @@ if FILM == 'answer':
     ST, N = answer.S, answer.ui(LANG); HOURS = list(zip(U['hours'], (18, 30, 42, 54, 66)))[:2 if answer.LATE else 5]
     def stock(i, t, ok):
         (n, d), lo, hi, v, up = N['stocks'][i], ST[i]['lo'], ST[i]['hi'], ST[i]['v'], ST[i]['up']
-        a, b = min(lo, *v), max(hi, *v); px = min(100, 290 / (b - a)); y = lambda p: 862 + ((a + b) / 2 - p) * px      # 按波动大小缩放，刚好放在大字和字幕中间
+        a, b = min(lo, *v), max(hi, *v); m = (a + b) / 2; y = lambda p: 862 + (m - p) * px
+        px = min(100, 290 / (b - a), *(h / d for h, d in ((80, m - min(v)), (104, max(v) - m)) if d > 0))      # 按波动大小缩放，刚好放在大字和字幕中间，球也不压到字
         pts = [(120 + k / (len(v) - 1) * 560, y(p)) for k, p in enumerate(v)]; top, bot = round(y(hi)), round(y(lo))
         c, g = (WHITE, GREEN) if ok else (INK, YELLOW)
         h = el(f'arrow{i}', arrow(up, '#0b4a3a'))

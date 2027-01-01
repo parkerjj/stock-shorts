@@ -1,9 +1,9 @@
 """「對答案」今天讲哪三只：pick.py  → build/today.json
-规则写死，不看结果挑好的讲：
-1. 名单按日期轮着来，头两只就是轮到的两只；AI 对它们说法一样时，第二只换成后面第一只说法相反的
-2. 第三只固定讲错得最多的那只；剩下的都猜对了，才讲下一只轮到的
-休市就不出片；开市却等不到成绩，就报错。"""
-import json, os, sys, time
+1. 两只一定讲 AI 说中的。头一只是说中的里面涨跌最大的；另一只优先挑 AI 说法跟它相反的
+2. 还有一只按日期轮着来，25% 的机会讲猜错的；猜错的排第二或第三，不排头一个
+按日期抽签，同一天重跑结果一样，三种语言、各个平台才对得上。
+休市、说中的不到两只，就不出片；开市却等不到成绩，就报错。"""
+import json, os, random, sys, time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 import requests
@@ -36,9 +36,13 @@ def prices(t, day):
     return [round((c / old - 1) * 100, 3) for c in v]
 def choose(all_, day):
     k = datetime.fromisoformat(day).toordinal() * 2 % len(STOCKS); order = [t for t in [*STOCKS][k:] + [*STOCKS][:k] if t in all_]
-    a = order.pop(0); b = next((t for t in order if all_[t]['direction'] != all_[a]['direction']), order[0]); order.remove(b)
-    wrong = [t for t in order if not all_[t]['direction_hit']]
-    return [a, b, max(wrong, key=lambda t: abs(all_[t]['actual_change_pct'])) if wrong else order[0]]
+    hits, wrong = [[t for t in order if all_[t]['direction_hit'] == x] for x in (True, False)]; draw = random.Random(day)
+    if len(hits) < 2: return []
+    move = lambda t: abs(all_[t]['actual_change_pct']); turn = lambda ts: next((t for t in ts if move(t) >= .5), ts[0])      # 几乎没动的没看头
+    a = max(hits, key=move); hits.remove(a)
+    b = max((t for t in hits if all_[t]['direction'] != all_[a]['direction']), key=move, default=hits[0]); hits.remove(b)
+    if wrong and (draw.random() < .25 or not hits): return [a, *draw.sample([b, turn(wrong)], 2)]
+    return [a, b, turn(hits)]
 def pack(t, r, v):
     v[-1] = round(r['actual_change_pct'], 3)           # 最后一点用正式收盘价
     return dict(t=t, up=r['direction'] == 'up', ok=r['direction_hit'], lo=-r['down_pct'], hi=r['up_pct'], v=v)
@@ -53,6 +57,7 @@ if __name__ == '__main__':
     got = {t: r for t, r in done.items() if r['direction'] and r['actual_change_pct'] is not None and abs(r['actual_change_pct']) >= .05}
     if len(got) < 10: sys.exit(f'{day} 只有 {len(got)} 只股票能讲，不出片')
     out = [pack(t, got[t], prices(t, day)) for t in choose(got, day)]
+    if not out: print(f'{day} 说中的不到两只，不出片'); sys.exit()
     for s in out:
         if len(s['v']) < 40: sys.exit(f'{s["t"]} 当天走势只有 {len(s["v"])} 个点，不出片')
     os.makedirs('build', exist_ok=True); json.dump(dict(date=day, stocks=out), open('build/today.json', 'w'))

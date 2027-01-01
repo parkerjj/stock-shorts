@@ -20,7 +20,7 @@ pip install -r requirements.txt && npm ci
 
 | 文件 | 做什么 |
 | --- | --- |
-| `stocks.py`、`pick.py` | 可以讲的股票；「對答案」每天按写死的规则选三只，错得最多的一定讲 |
+| `stocks.py`、`pick.py` | 可以讲的股票；「對答案」每天按写死的规则选三只，以 AI 说中的为主 |
 | `relay/` | Cloudflare Worker，做两件事：每个交易日收盘后启动 GitHub 做视频；代取公开成绩（我们网站的防护会拦 GitHub 的机器） |
 | `answer.py` | 「對答案」的旁白和配文，数字由程序填 |
 | `words.py`、`lines.zh-TW.json` | 旁白、画面文字、每个栏目用谁的声音 |
